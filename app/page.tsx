@@ -8,6 +8,7 @@ import EditItemSidebar from './components/EditItemSidebar';
 import UserMenu from './components/UserMenu';
 import { useAuth } from './contexts/AuthContext';
 import { getItems } from './services/items';
+import { getGeoServerInfo, configureGeoServer, GeoServerInfo } from './services/geoserver';
 import { Item } from './types';
 
 const Map = dynamic(() => import('./components/Map'), {
@@ -23,6 +24,9 @@ export default function Home() {
   const [showEditSidebar, setShowEditSidebar] = useState(false);
   const [clickedLocation, setClickedLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [selectedItem, setSelectedItem] = useState<Item | null>(null);
+  const [useGeoServer, setUseGeoServer] = useState(false);
+  const [geoserverInfo, setGeoserverInfo] = useState<GeoServerInfo | null>(null);
+  const [geoserverLoading, setGeoserverLoading] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -33,6 +37,7 @@ export default function Home() {
   useEffect(() => {
     if (isAuthenticated) {
       loadItems();
+      loadGeoServerInfo();
     }
   }, [isAuthenticated]);
 
@@ -45,6 +50,29 @@ export default function Home() {
       console.error('Erro ao carregar itens:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadGeoServerInfo = async () => {
+    try {
+      const info = await getGeoServerInfo();
+      setGeoserverInfo(info);
+    } catch (error) {
+      console.error('Erro ao carregar informações do GeoServer:', error);
+    }
+  };
+
+  const handleConfigureGeoServer = async () => {
+    try {
+      setGeoserverLoading(true);
+      const info = await configureGeoServer();
+      setGeoserverInfo(info);
+      alert('GeoServer configurado com sucesso!');
+    } catch (error) {
+      console.error('Erro ao configurar GeoServer:', error);
+      alert('Erro ao configurar GeoServer. Verifique se o GeoServer está rodando.');
+    } finally {
+      setGeoserverLoading(false);
     }
   };
 
@@ -89,7 +117,33 @@ export default function Home() {
       <header className="bg-slate-800 shadow-lg border-b border-slate-700 h-20">
         <div className="container mx-auto px-4 h-full flex items-center justify-between">
           <h1 className="text-2xl font-bold text-blue-400">EEmovel</h1>
-          <UserMenu />
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2">
+              <label className="text-sm text-slate-300">GeoServer</label>
+              <button
+                onClick={() => setUseGeoServer(!useGeoServer)}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                  useGeoServer ? 'bg-blue-500' : 'bg-slate-600'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    useGeoServer ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+            {!geoserverInfo && (
+              <button
+                onClick={handleConfigureGeoServer}
+                disabled={geoserverLoading}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm disabled:opacity-50"
+              >
+                {geoserverLoading ? 'Configurando...' : 'Configurar GeoServer'}
+              </button>
+            )}
+            <UserMenu />
+          </div>
         </div>
       </header>
       <main className="flex-1 relative">
@@ -104,6 +158,9 @@ export default function Home() {
               onMapClick={handleMapClick}
               onMarkerClick={handleMarkerClick}
               clickedPosition={clickedLocation}
+              useGeoServer={useGeoServer}
+              geoserverWmsUrl={geoserverInfo?.wms_url}
+              geoserverLayer={`${geoserverInfo?.workspace}:${geoserverInfo?.layer}`}
             />
           )}
         </div>

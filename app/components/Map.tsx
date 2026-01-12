@@ -10,6 +10,9 @@ interface MapProps {
     onMapClick?: (lat: number, lng: number) => void;
     onMarkerClick?: (item: Item) => void;
     clickedPosition?: { lat: number; lng: number } | null;
+    useGeoServer?: boolean;
+    geoserverWmsUrl?: string;
+    geoserverLayer?: string;
 }
 
 const DEFAULT_CENTER: [number, number] = [-24.9537, -53.4690];
@@ -60,6 +63,28 @@ function MapStateSaver() {
     return null;
 }
 
+function WMSLayer({ url, layers }: { url: string; layers: string }) {
+    const map = useMap();
+
+    useEffect(() => {
+        const wmsLayer = L.tileLayer.wms(url, {
+            layers: layers,
+            format: 'image/png',
+            transparent: true,
+            version: '1.1.0',
+            attribution: 'GeoServer WMS'
+        });
+
+        wmsLayer.addTo(map);
+
+        return () => {
+            map.removeLayer(wmsLayer);
+        };
+    }, [map, url, layers]);
+
+    return null;
+}
+
 const defaultIcon = L.icon({
     iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
     iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
@@ -82,7 +107,15 @@ const redIcon = L.icon({
 
 L.Marker.prototype.options.icon = defaultIcon;
 
-export default function Map({ items, onMapClick, onMarkerClick, clickedPosition }: MapProps) {
+export default function Map({
+    items,
+    onMapClick,
+    onMarkerClick,
+    clickedPosition,
+    useGeoServer = false,
+    geoserverWmsUrl,
+    geoserverLayer = 'eemovel:items'
+}: MapProps) {
     const [mapState, setMapState] = useState<{ center: [number, number]; zoom: number } | null>(null);
 
     useEffect(() => {
@@ -129,6 +162,9 @@ export default function Map({ items, onMapClick, onMarkerClick, clickedPosition 
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
+            {useGeoServer && geoserverWmsUrl && (
+                <WMSLayer url={geoserverWmsUrl} layers={geoserverLayer} />
+            )}
             <MapStateSaver />
             {onMapClick && <MapClickHandler onMapClick={onMapClick} />}
             {clickedPosition && (
@@ -146,7 +182,7 @@ export default function Map({ items, onMapClick, onMarkerClick, clickedPosition 
                     </Popup>
                 </Marker>
             )}
-            {items.map((item) => (
+            {!useGeoServer && items.map((item) => (
                 <Marker
                     key={item.id}
                     position={[item.location.latitude, item.location.longitude]}
