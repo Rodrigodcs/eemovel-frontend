@@ -19,4 +19,23 @@ export interface User {
     email: string;
 }
 
+export interface Item {
+    id: number;
+    name: string;
+    description?: string;
+    location: {
+        latitude: number;
+        longitude: number;
+    };
+    created_at?: string;
+    updated_at?: string;
+}
+
+export interface CreateItemDto {
+    name: string;
+    description?: string;
+    latitude: number;
+    longitude: number;
+}
+
 
