@@ -99,7 +99,12 @@ export default function Home() {
               <p className="text-slate-400">Carregando mapa...</p>
             </div>
           ) : (
-            <Map items={items} onMapClick={handleMapClick} onMarkerClick={handleMarkerClick} />
+            <Map
+              items={items}
+              onMapClick={handleMapClick}
+              onMarkerClick={handleMarkerClick}
+              clickedPosition={clickedLocation}
+            />
           )}
         </div>
 

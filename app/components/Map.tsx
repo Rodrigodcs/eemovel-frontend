@@ -9,6 +9,7 @@ interface MapProps {
     items: Item[];
     onMapClick?: (lat: number, lng: number) => void;
     onMarkerClick?: (item: Item) => void;
+    clickedPosition?: { lat: number; lng: number } | null;
 }
 
 const DEFAULT_CENTER: [number, number] = [-24.9537, -53.4690];
@@ -69,9 +70,19 @@ const defaultIcon = L.icon({
     shadowSize: [41, 41],
 });
 
+const redIcon = L.icon({
+    iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png',
+    iconRetinaUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
+    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    shadowSize: [41, 41],
+});
+
 L.Marker.prototype.options.icon = defaultIcon;
 
-export default function Map({ items, onMapClick, onMarkerClick }: MapProps) {
+export default function Map({ items, onMapClick, onMarkerClick, clickedPosition }: MapProps) {
     const [mapState, setMapState] = useState<{ center: [number, number]; zoom: number } | null>(null);
 
     useEffect(() => {
@@ -120,6 +131,21 @@ export default function Map({ items, onMapClick, onMarkerClick }: MapProps) {
             />
             <MapStateSaver />
             {onMapClick && <MapClickHandler onMapClick={onMapClick} />}
+            {clickedPosition && (
+                <Marker
+                    position={[clickedPosition.lat, clickedPosition.lng]}
+                    icon={redIcon}
+                >
+                    <Popup>
+                        <div className="text-sm">
+                            <p className="text-slate-900 font-medium">Novo ponto selecionado</p>
+                            <p className="text-xs text-slate-500 mt-1">
+                                Lat: {clickedPosition.lat.toFixed(6)}, Lng: {clickedPosition.lng.toFixed(6)}
+                            </p>
+                        </div>
+                    </Popup>
+                </Marker>
+            )}
             {items.map((item) => (
                 <Marker
                     key={item.id}

@@ -3,11 +3,11 @@
 import { FormEvent, useEffect, useState } from 'react';
 
 interface CreateItemSidebarProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSuccess: (item: any) => void;
-  initialLat?: number;
-  initialLng?: number;
+    isOpen: boolean;
+    onClose: () => void;
+    onSuccess: (item: any) => void;
+    initialLat?: number;
+    initialLng?: number;
 }
 
 export default function CreateItemSidebar({
