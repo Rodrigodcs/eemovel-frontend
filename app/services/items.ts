@@ -29,3 +29,15 @@ export async function deleteItem(id: number): Promise<void> {
         method: 'DELETE',
     });
 }
+
+export async function searchItems(lat: number, lng: number, radius: number): Promise<Item[]> {
+    const params = new URLSearchParams({
+        lat: lat.toString(),
+        lng: lng.toString(),
+        radius: radius.toString(),
+    });
+    const response = await apiRequest(`/items/search?${params.toString()}`, {
+        method: 'GET',
+    });
+    return response.json();
+}

@@ -2,7 +2,7 @@
 
 import L from 'leaflet';
 import { useEffect, useState } from 'react';
-import { MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
+import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import { Item } from '../types';
 
 interface MapProps {
@@ -13,6 +13,7 @@ interface MapProps {
     useGeoServer?: boolean;
     geoserverWmsUrl?: string;
     geoserverLayer?: string;
+    searchCircle?: { center: [number, number]; radius: number } | null;
 }
 
 const DEFAULT_CENTER: [number, number] = [-24.9537, -53.4690];
@@ -114,7 +115,8 @@ export default function Map({
     clickedPosition,
     useGeoServer = false,
     geoserverWmsUrl,
-    geoserverLayer = 'eemovel:items'
+    geoserverLayer = 'eemovel:items',
+    searchCircle = null
 }: MapProps) {
     const [mapState, setMapState] = useState<{ center: [number, number]; zoom: number } | null>(null);
 
@@ -181,6 +183,18 @@ export default function Map({
                         </div>
                     </Popup>
                 </Marker>
+            )}
+            {searchCircle && (
+                <Circle
+                    center={searchCircle.center}
+                    radius={searchCircle.radius}
+                    pathOptions={{
+                        color: '#3b82f6',
+                        fillColor: '#3b82f6',
+                        fillOpacity: 0.2,
+                        weight: 2,
+                    }}
+                />
             )}
             {!useGeoServer && items.map((item) => (
                 <Marker
